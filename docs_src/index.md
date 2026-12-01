@@ -22,8 +22,8 @@ import tt
 
 class MinimalClient(tt.Client):
     
-    def __init__(self, url, port):
-        super().__init__('random', None, None, None, None, None, url, port)
+    def __init__(self):
+        super().__init__('random')
     
     def on_choice(self, status):
         choices = status['choices']
@@ -35,7 +35,7 @@ class MinimalClient(tt.Client):
 class MinimalClientFactory(tt.Factory):
     
     def create(self):
-        return MinimalClient('localhost', 9005)
+        return MinimalClient()
 
 factory = MinimalClientFactory()
 factory.run()

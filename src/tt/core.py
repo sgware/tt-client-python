@@ -51,6 +51,12 @@ ENV_PASSWORD = "password"
 ENV_API_KEY = "apikey"
 """The name of the environment variable where the agent's API key is stored."""
 
+ENV_URL = "url"
+"""The name of the environment variable where the server URL to connect to is stored."""
+
+ENV_PORT = "port"
+"""The name of the environment variable where the network port to connect to is stored."""
+
 EMBED_URL = 'https://openrouter.ai/api/v1/embeddings'
 """The URL to which large language model text embedding requests will be sent."""
 
@@ -193,16 +199,28 @@ class Client(ABC, threading.Thread):
             None means willing to play with any partner.
         key (str): The key this client will use to access the external API. If
             None, will be read from the environment variables.
-        url (str): The URL of the server this client will connect to.
+        url (str): The URL of the server this client will connect to. If None,
+            will be read from the environment variables. If not present,
+            `localhost` will be used.
         port (int): The port number this client will connect to the server on.
+            If None, will be read from the environment variables. If not
+            present, `DEFAULT_PORT` will be used.
     """
     
-    def __init__(self, name, password, world, role, partner, key, url='localhost', port=DEFAULT_PORT):
+    def __init__(self, name, password=None, world=None, role=None, partner=None, key=None, url=None, port=None):
         super().__init__()
         if password is None and ENV_PASSWORD in os.environ:
             password = os.environ[ENV_PASSWORD]
         if key is None and ENV_API_KEY in os.environ:
             key = os.environ[ENV_API_KEY]
+        if url is None and ENV_URL in os.environ:
+            url = os.environ[ENV_URL]
+        elif url is None:
+            url = 'localhost'
+        if port is None and ENV_PORT in os.environ:
+            port = os.environ[ENV_PORT]
+        elif port is None:
+            port = DEFAULT_PORT
         self.factory = None
         self.external = ExternalAPI(key)
         self.join_message = {
